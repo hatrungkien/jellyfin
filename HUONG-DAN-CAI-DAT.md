@@ -1,8 +1,14 @@
 # Hướng dẫn Jellyfin: Windows và iPhone
 
-Cập nhật: 28/12/2026
+Cập nhật: 29/12/2026
 
 Máy Windows của bạn giữ phim và phát đi. iPhone và máy của người xem cùng chỉ cần kết nối vào, không phải tải phim về trước.
+
+![Sơ đồ: chỉ máy Windows giữ phim. iPhone ở nhà vào qua Wi-Fi, máy ở nơi khác vào qua Tailscale](huong-dan-anh/so-do-ket-noi.png)
+
+Ở nhà, iPhone vào thẳng qua Wi-Fi. Từ nơi khác, mọi máy đi qua Tailscale nên router không phải mở cổng nào.
+
+Các bước và tên nút dưới đây đã được chạy thử trên Jellyfin 12.4 bản Linux, giao diện web tiếng Việt, với hai tài khoản xem cùng lúc. Bộ cài Windows, ứng dụng iPhone và Tailscale chưa được chạy thử, phần đó viết theo tài liệu và mã nguồn chính thức.
 
 ## Cài máy chủ trên Windows
 
@@ -16,15 +22,20 @@ D:\Phim\Ten Phim (2019)\Ten Phim (2019).vi.srt
 ```
 
 2. Mở [trang tải Jellyfin cho Windows](https://jellyfin.org/downloads/windows), chọn bản Stable và tải tệp `.exe`.
-3. Chạy tệp đó và giữ kiểu cài thông thường. Không chọn **Install as a Service**, vì kiểu này phải cấp quyền thư mục thủ công.
+3. Chạy tệp đó và chọn **Basic Install (Recommended)**. Giữ nguyên các thư mục mặc định.
 4. Nếu Windows hỏi về tường lửa, cho phép Jellyfin trên mạng riêng (Private).
 5. Mở trình duyệt trên máy đó, vào `http://localhost:8096`.
-6. Chọn ngôn ngữ, rồi tạo tài khoản quản trị với mật khẩu mạnh.
-7. Thêm thư viện: chọn loại **Movies**, bấm **+** và chọn `D:\Phim`.
-8. Ở bước mạng, bật cho phép kết nối từ xa. Nếu có mục tự động mở cổng (automatic port mapping), hãy tắt.
-9. Đăng nhập và phát thử một phim.
+6. Chọn **Tiếng Việt** ở mục ngôn ngữ hiển thị, bấm **Kế tiếp**.
+7. Đặt tên đăng nhập và mật khẩu mạnh cho tài khoản quản trị.
+8. Bấm **Thêm Thư Viện Phương Tiện**, chọn loại **Phim**. Bấm dấu **+** cạnh **Thư Mục**, chọn `D:\Phim`, rồi bấm **Đồng Ý** ở cả hai cửa sổ.
+9. Chọn ngôn ngữ cho thông tin phim, ví dụ Vietnamese.
+10. Giữ dấu chọn **Cho phép kết nối từ xa với máy chủ này**, bấm **Kế tiếp**, rồi **Hoàn tất**.
+11. Đăng nhập và phát thử một phim.
 
-Máy chủ chỉ hoạt động khi máy đang bật. Vào **Settings > System > Power** của Windows và tắt chế độ tự ngủ khi cắm điện.
+Máy chủ chỉ hoạt động khi máy đang bật và bạn đã đăng nhập Windows:
+
+- Vào **Settings > System > Power** của Windows và tắt chế độ tự ngủ khi cắm điện.
+- Bấm chuột phải biểu tượng Jellyfin ở góc dưới bên phải màn hình và kiểm tra **Autostart** đang có dấu chọn, để Jellyfin tự chạy mỗi lần bạn đăng nhập.
 
 ## Dùng trên iPhone
 
@@ -41,7 +52,17 @@ Cài **Jellyfin Mobile** nếu muốn xem cùng người khác. Swiftfin hợp �
 4. Nếu iPhone hỏi quyền truy cập mạng nội bộ, chọn cho phép.
 5. Đăng nhập bằng tài khoản Jellyfin.
 
-Trong cài đặt của Jellyfin Mobile, để tắt trình phát video gốc (native video player). Đây là mặc định, và SyncPlay chỉ hỗ trợ trình phát web.
+Trong cài đặt của Jellyfin Mobile, để tắt **Sử Dụng Trình Phát Video Gốc**. Đây là mặc định, và SyncPlay chỉ hỗ trợ trình phát web.
+
+### Đăng nhập bằng mã, không cần gõ mật khẩu
+
+Cách này tiện khi mật khẩu dài hoặc khi xem trên tivi:
+
+1. Trên thiết bị mới, ở màn hình đăng nhập, bấm **Dùng kết nối nhanh**. Một mã 6 số hiện ra.
+2. Trên máy đã đăng nhập, bấm hình đại diện ở góc phải và chọn **Kết Nối Nhanh**.
+3. Nhập mã. Thiết bị mới tự đăng nhập sau vài giây.
+
+Thiết bị mới sẽ vào cùng tài khoản với máy đã nhập mã. Người xem cùng nên có tài khoản riêng, vì vậy đừng nhập mã của họ từ tài khoản của bạn.
 
 ## Xem từ xa an toàn
 
@@ -64,39 +85,142 @@ Dùng Tailscale, một mạng riêng ảo, để máy ở nơi khác vào đư�
 
 Chỉ chia sẻ máy với người bạn tin tưởng. Lời mời cho họ kết nối tới máy Windows, không chỉ riêng Jellyfin. Bạn có thể thu hồi bất cứ lúc nào.
 
+### Tin nhắn mẫu để gửi
+
+Chép đoạn này, thay phần trong ngoặc vuông rồi gửi cho người xem cùng. Gửi mật khẩu bằng một tin riêng.
+
+```
+Mình mời bạn xem phim chung nhé. Bạn không phải tải phim về.
+1. Cài Tailscale (tailscale.com/download) và tạo tài khoản.
+2. Bấm vào lời mời này: [liên kết chia sẻ]
+3. Bật Tailscale, mở trình duyệt và vào: http://[địa chỉ 100. của máy]:8096
+4. Đăng nhập bằng tên: [tên tài khoản]
+5. Tới giờ, bấm biểu tượng ba người ở góc trên và vào nhóm của mình.
+```
+
 ## Xem cùng nhau bằng SyncPlay
 
 SyncPlay giữ cho hai máy phát cùng một đoạn: một người dừng hoặc tua thì bên kia cũng theo. Trong giao diện tiếng Việt, nút này tên là **Đồng Bộ Phát**.
 
 1. Hai người đăng nhập cùng máy chủ, mỗi người một tài khoản.
-2. Người thứ nhất bấm biểu tượng nhóm người ở thanh trên cùng và chọn **Tạo một nhóm mới**.
-3. Người thứ hai bấm cùng biểu tượng đó và chọn nhóm vừa tạo.
-4. Khi cả hai đã vào nhóm, một người mở phim và bấm phát.
+2. Người thứ nhất bấm biểu tượng ba người ở thanh trên cùng và chọn **Tạo một nhóm mới**.
+3. Trên máy người thứ hai, biểu tượng đó hiện chấm xanh. Bấm vào, rồi bấm hình người có dấu cộng cạnh tên nhóm.
+4. Khi cả hai đã vào nhóm, một người mở phim và bấm phát. Máy kia tự mở cùng phim.
 5. Xem xong, bấm lại biểu tượng đó để rời nhóm.
+
+![Hai ảnh chụp: menu Tạo một nhóm mới trên máy tính, và menu trên điện thoại có tên nhóm kèm nút hình người có dấu cộng](huong-dan-anh/dong-bo-phat.png)
+
+Trái: người thứ nhất tạo nhóm trên máy tính. Phải: người thứ hai thấy nhóm trên điện thoại và bấm hình người có dấu cộng để vào.
 
 Nếu không thấy nút, vào **Trang tổng quan > Người dùng**, chọn tài khoản đó và đặt **Quyền truy cập SyncPlay** thành cho phép tạo và tham gia nhóm.
 
 SyncPlay không có trò chuyện, nên hãy gọi thoại bằng ứng dụng khác nếu muốn nói chuyện khi xem.
 
+### Trước mỗi tối xem chung
+
+- [ ] Máy Windows đang bật, đã cắm điện và không tự ngủ.
+- [ ] Cả hai bên đã bật Tailscale.
+- [ ] Phim có trong thư viện và phát thử được một phút.
+- [ ] Phụ đề hiện đúng và khớp tiếng.
+- [ ] Người ở xa phát thử không giật. Nếu giật, giảm **Chất lượng** trước khi vào nhóm.
+- [ ] Đã mở cuộc gọi thoại nếu muốn nói chuyện. Đeo tai nghe để tiếng phim không lọt vào cuộc gọi.
+
+### Nếu chỉ một máy chạy phim
+
+Đây là [lỗi đã có người báo](https://github.com/jellyfin/jellyfin/issues/17351) ở vài bản gần đây, có người chỉ gặp khi nhóm từ ba người. Bản 12.1 đã sửa một phần, nên hãy dùng bản mới nhất. Nếu vẫn gặp, thử lần lượt:
+
+1. Dừng phim vài giây rồi phát lại. Hai máy sẽ căn lại theo nhau.
+2. Một người tạo nhóm, phát phim rồi tạm dừng. Người kia vào nhóm, sau đó mới phát tiếp.
+3. Tải lại trang ở cả hai máy và tạo nhóm mới.
+
+Khi chạy thử hai trình duyệt trên cùng một máy, hai bên lệch nhau dưới 0,1 giây sau khi dừng hoặc tua, kể cả khi một bên chỉ xem ở 3 Mbps.
+
+## Phụ đề
+
+Dùng tệp `.srt` nếu có thể. Máy xem tự hiện loại phụ đề này, nên máy chủ không phải xử lý lại hình.
+
+1. Đặt tệp phụ đề cạnh phim, tên giống hệt tên phim rồi thêm `.vi.srt` cho tiếng Việt.
+2. Vào **Trang tổng quan** và bấm **Quét Tất Cả Các Thư Viện**.
+3. Khi xem, bấm nút phụ đề trong trình phát và chọn tiếng Việt.
+4. Nếu chữ chạy sớm hoặc muộn, bấm bánh răng, chọn **Phần bù phụ đề** và kéo tới khi khớp.
+
+Tệp phụ đề đặt cạnh phim thường tự bật. Nếu phụ đề nằm sẵn trong tệp phim mà không tự hiện, bấm hình đại diện, vào **Cài đặt**, mục **Phụ đề**, rồi đặt **Ngôn ngữ phụ đề ưu tiên** là Vietnamese và **Chế độ phụ đề** là **Luôn Phát**. Mỗi tài khoản tự đặt phần này.
+
+Phụ đề dạng ảnh, thường gặp trong tệp MKV chép từ đĩa Blu-ray (PGS) hoặc DVD (VobSub), có thể buộc máy chủ vẽ chữ vào từng khung hình. Việc này nặng nhất cho máy, nên hãy tìm bản `.srt` thay thế.
+
 ## Giảm giật lag
 
 Tốc độ **tải lên** của mạng nhà bạn thường quyết định người ở xa xem có mượt không. Hãy đo tốc độ này và chọn phim có bitrate thấp hơn rõ rệt.
 
+### Tìm nguyên nhân trước
+
+Khi phim đang giật, bấm bánh răng trong trình phát và chọn **Thông Tin Phát Lại**. Đọc chữ trong ngoặc ở dòng **Trình phát** và dòng **Lý do** nếu có:
+
+| Bạn thấy | Nghĩa là | Nên làm |
+| --- | --- | --- |
+| Phát trực tiếp mà vẫn giật | Mạng không đủ nhanh cho tệp gốc | Giảm **Chất lượng** ở máy đang giật |
+| Chuyển mã, lý do là tốc độ bit | Máy chủ đang nén lại cho vừa mạng | Bình thường. Nếu vẫn giật, chọn mức thấp hơn |
+| Chuyển mã, lý do là mã hóa video không được hỗ trợ | Thiết bị không đọc được định dạng phim | Đổi phim sang MP4 trước, hoặc bật tăng tốc phần cứng |
+
+![Bảng Thông Tin Phát Lại, dòng Trình phát ghi Chuyển mã, dòng Lý do ghi Tốc độ bit của video vượt quá giới hạn](huong-dan-anh/thong-tin-phat-lai.jpg)
+
+Ví dụ: phim gốc 8 Mbps đang được nén còn khoảng 3 Mbps vì vượt giới hạn. Số 2.63x nghĩa là máy chủ nén nhanh hơn tốc độ xem, nên không gây giật.
+
+### Đặt giới hạn cho người ở xa
+
+Một bản 1080p thường nặng khoảng 5–10 Mbps. Nếu mạng nhà bạn tải lên chậm hơn, hãy để máy chủ tự nén:
+
+1. Đo tốc độ tải lên của mạng nhà bạn.
+2. Vào **Trang tổng quan > Phát lại > Luồng phát**.
+3. Ở ô **Giới hạn tốc độ bit luồng phát qua Internet (Mbps)**, nhập khoảng 60% tốc độ vừa đo. Có hai người ở xa thì chia đôi.
+4. Bấm **Lưu**.
+
+Ví dụ, đo được 10 Mbps và có một người ở xa thì nhập `6`. Mức 60% là gợi ý để chừa chỗ cho việc khác, không phải con số chính thức. Giới hạn này áp dụng cả cho người vào qua Tailscale, còn máy trong nhà vẫn xem bản gốc.
+
+![Trang Luồng phát trong Trang tổng quan, ô giới hạn tốc độ bit đang ghi 3](huong-dan-anh/gioi-han-toc-do.png)
+
+Ô giới hạn nằm trong Phát lại > Luồng phát. Ảnh này đang đặt 3 Mbps để thử.
+
+### Chuẩn bị phim trước
+
+Cách này nhẹ nhất cho máy lúc xem, vì không còn phải chuyển mã:
+
+1. Mở phim bằng [HandBrake](https://handbrake.fr/) và chọn mẫu **Fast 1080p30**. Mạng rất yếu thì chọn **Fast 720p30**.
+2. Chuyển thành tệp MP4 rồi đặt vào thư mục phim.
+
+Hai mẫu này tạo hình H.264 và tiếng AAC, loại mà cả iPhone lẫn trình duyệt đều phát thẳng được.
+
+### Làm nhẹ đường truyền và máy chủ
+
 - Cắm dây mạng cho máy Windows thay vì dùng Wi-Fi.
-- Ưu tiên phim MP4 dùng H.264 và AAC. Đa số thiết bị phát thẳng được loại này, nên máy chủ không phải chuyển mã.
-- Phim 1080p thường cần khoảng 5–10 Mbps tải lên cho mỗi người xem từ xa. Đây là con số ước lượng.
-- Nếu mạng yếu, giảm **Chất lượng** trong trình phát của người ở xa.
 - Nếu máy phải chuyển mã, vào **Trang tổng quan > Phát lại > Chuyển mã** và bật [tăng tốc phần cứng](https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/): QSV cho Intel, NVENC cho NVIDIA, AMF cho AMD.
+- Kiểm tra Tailscale có nối thẳng không. Mở Command Prompt, gõ `tailscale status` khi người kia đang xem. Chữ `direct` là nối thẳng. Chữ `relay` là đang đi vòng qua máy trung gian nên chậm hơn; bật UPnP hoặc NAT-PMP trên router thường giúp nối thẳng.
 
 ## Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 | --- | --- |
 | iPhone không vào được ở nhà | Kiểm tra cùng Wi-Fi, đủ `http://` và `:8096`, rồi cho phép cổng TCP 8096 trong tường lửa Windows |
+| Hôm trước vào được, hôm nay không | Địa chỉ `192.168…` có thể đã đổi. Gõ lại `ipconfig`, hoặc dùng luôn địa chỉ `100.` của Tailscale |
 | Vào được ở nhà, không vào được từ xa | Bật Tailscale ở cả hai máy, dùng địa chỉ `100.` và kiểm tra tài khoản có được phép kết nối từ xa |
-| Không thấy phim | Kiểm tra tên thư mục, rồi quét lại thư viện |
-| Phim dừng liên tục khi xem chung | Một bên đang tải đệm: giảm chất lượng ở bên đó |
+| Không vào được sau khi khởi động lại máy | Đăng nhập Windows và xem biểu tượng Jellyfin đã hiện ở góc phải chưa |
+| Không thấy phim | Kiểm tra tên thư mục, rồi bấm **Quét Tất Cả Các Thư Viện** |
+| Nhận nhầm phim hoặc sai ảnh bìa | Thêm năm phát hành vào tên thư mục, hoặc bấm dấu ba chấm ở phim và chọn **Nhận dạng** |
+| Có hình nhưng không có tiếng | Thử trình duyệt khác. Tiếng DTS không phát thẳng được trong trình duyệt, nên máy chủ phải chuyển mã |
+| Phim dừng liên tục khi xem chung | Một bên đang tải đệm: giảm **Chất lượng** ở bên đó |
 | Mất kết nối giữa chừng | Kiểm tra máy Windows có tự ngủ không |
+| Người xem cùng quên mật khẩu | Vào **Trang tổng quan > Người dùng**, mở tài khoản đó và đặt lại mật khẩu |
+
+## Sao lưu và cập nhật
+
+Sao lưu trước mỗi lần cập nhật. Sau khi lên bản mới, cách duy nhất để quay về bản cũ là khôi phục từ bản sao lưu.
+
+1. Vào **Trang tổng quan > Sao lưu** và bấm **Tạo Sao Lưu**. Ổ đĩa cần trống ít nhất 5 GB.
+2. Bấm chuột phải biểu tượng Jellyfin ở góc phải màn hình và thoát.
+3. Tải bộ cài mới từ [trang tải Jellyfin](https://jellyfin.org/downloads/windows) và chạy đè lên bản cũ.
+4. Mở lại Jellyfin và phát thử một phim.
+
+Bản sao lưu giữ cài đặt, tài khoản và lịch sử xem, không gồm tệp phim. Hãy chép riêng thư mục phim nếu bạn sợ mất.
 
 ## Bản sao trên GitHub
 
