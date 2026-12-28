@@ -8,6 +8,15 @@ Máy Windows của bạn giữ phim và phát đi. iPhone và máy của ngườ
 
 Ở nhà, iPhone vào thẳng qua Wi-Fi. Từ nơi khác, mọi máy đi qua Tailscale nên router không phải mở cổng nào.
 
+Làm lần lượt bốn việc, việc sau cần việc trước:
+
+1. Cài máy chủ trên Windows và phát thử một phim.
+2. Vào được bằng iPhone ở nhà.
+3. Vào được từ xa qua Tailscale, rồi mời người xem cùng.
+4. Tạo nhóm SyncPlay và xem chung.
+
+Các phần phụ đề, giảm giật và lỗi thường gặp chỉ cần đọc khi bạn cần tới.
+
 Các bước và tên nút dưới đây đã được chạy thử trên Jellyfin 12.4 bản Linux, giao diện web tiếng Việt, với hai tài khoản xem cùng lúc. Bộ cài Windows, ứng dụng iPhone và Tailscale chưa được chạy thử, phần đó viết theo tài liệu và mã nguồn chính thức.
 
 ## Cài máy chủ trên Windows
@@ -34,7 +43,7 @@ D:\Phim\Ten Phim (2019)\Ten Phim (2019).vi.srt
 
 Máy chủ chỉ hoạt động khi máy đang bật và bạn đã đăng nhập Windows:
 
-- Vào **Settings > System > Power** của Windows và tắt chế độ tự ngủ khi cắm điện.
+- Vào **Settings > System > Power** của Windows và tắt chế độ tự ngủ khi cắm điện. Với laptop, đừng gập máy khi đang chiếu phim.
 - Bấm chuột phải biểu tượng Jellyfin ở góc dưới bên phải màn hình và kiểm tra **Autostart** đang có dấu chọn, để Jellyfin tự chạy mỗi lần bạn đăng nhập.
 
 ## Dùng trên iPhone
@@ -83,7 +92,25 @@ Dùng Tailscale, một mạng riêng ảo, để máy ở nơi khác vào đư�
 4. Người đó nhận lời mời, rồi mở `http://100.x.y.z:8096` bằng trình duyệt hoặc ứng dụng Jellyfin. Họ dùng địa chỉ hiện trong Tailscale của họ, vì địa chỉ này đôi khi khác với bên bạn.
 5. Trong Jellyfin, vào **Trang tổng quan > Người dùng**, bấm **+** và tạo cho họ một tài khoản riêng, không có quyền quản trị.
 
-Chỉ chia sẻ máy với người bạn tin tưởng. Lời mời cho họ kết nối tới máy Windows, không chỉ riêng Jellyfin. Bạn có thể thu hồi bất cứ lúc nào.
+Chỉ chia sẻ máy với người bạn tin tưởng. Muốn thu hồi, mở lại **Share** của máy đó, bấm dấu ba chấm cạnh lời mời và chọn **Revoke invite**. Họ mất quyền vào ngay.
+
+### Chỉ cho họ vào Jellyfin
+
+Mặc định, lời mời cho họ kết nối tới mọi cổng của máy Windows, kể cả thư mục chia sẻ nếu bạn có bật. Bước này không bắt buộc, nhưng nên làm:
+
+1. Mở [trang Access controls](https://login.tailscale.com/admin/acls) và chọn kiểu sửa JSON.
+2. Chép toàn bộ nội dung cũ ra một tệp để dự phòng.
+3. Tìm quy tắc cho phép tất cả, có `"src": ["*"]`. Nếu nó nằm trong mục `"grants"`, thay bằng hai quy tắc dưới đây.
+4. Bấm lưu, rồi nhờ người kia thử mở Jellyfin.
+
+```json
+"grants": [
+  { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
+  { "src": ["autogroup:shared"], "dst": ["*"], "ip": ["tcp:8096"] }
+]
+```
+
+Dòng đầu giữ nguyên quyền cho các máy của bạn. Dòng sau chỉ cho người được mời vào cổng của Jellyfin. Nếu tài khoản của bạn còn dùng kiểu cũ, mục `"acls"`, thì xóa quy tắc cho phép tất cả trong mục đó và thêm mục `"grants"` trên. Phần này viết theo [tài liệu chia sẻ máy](https://tailscale.com/docs/features/sharing) và [cú pháp grants](https://tailscale.com/docs/reference/syntax/grants), chưa được chạy thử.
 
 ### Tin nhắn mẫu để gửi
 
@@ -106,7 +133,7 @@ SyncPlay giữ cho hai máy phát cùng một đoạn: một người dừng ho�
 2. Người thứ nhất bấm biểu tượng ba người ở thanh trên cùng và chọn **Tạo một nhóm mới**.
 3. Trên máy người thứ hai, biểu tượng đó hiện chấm xanh. Bấm vào, rồi bấm hình người có dấu cộng cạnh tên nhóm.
 4. Khi cả hai đã vào nhóm, một người mở phim và bấm phát. Máy kia tự mở cùng phim.
-5. Xem xong, bấm lại biểu tượng đó để rời nhóm.
+5. Xem xong, bấm lại biểu tượng đó và chọn **Rời khỏi nhóm**.
 
 ![Hai ảnh chụp: menu Tạo một nhóm mới trên máy tính, và menu trên điện thoại có tên nhóm kèm nút hình người có dấu cộng](huong-dan-anh/dong-bo-phat.png)
 
@@ -125,15 +152,35 @@ SyncPlay không có trò chuyện, nên hãy gọi thoại bằng ứng dụng k
 - [ ] Người ở xa phát thử không giật. Nếu giật, giảm **Chất lượng** trước khi vào nhóm.
 - [ ] Đã mở cuộc gọi thoại nếu muốn nói chuyện. Đeo tai nghe để tiếng phim không lọt vào cuộc gọi.
 
+### Chuyển sang phim khác
+
+Giữ nguyên nhóm. Một người thoát ra, mở phim mới và bấm phát, các máy còn lại tự chuyển theo. Người thoát ra không làm phim của người khác dừng lại.
+
+### Vào muộn hoặc bị rớt giữa phim
+
+Người đang xem không phải làm gì. Người vào sau mở lại Jellyfin, bấm biểu tượng ba người và vào lại nhóm. Phim tự mở đúng đoạn đang chiếu, máy kia có thể dừng vài giây để chờ.
+
+Sau đó, một người nên **tạm dừng rồi phát lại một lần**. Trong lần chạy thử, máy vào sau chậm khoảng 0,4 giây, và dừng rồi phát lại đưa hai máy về khớp nhau.
+
+### Để hai máy tự khớp lại
+
+Mặc định, SyncPlay không tự sửa khi một máy bị chậm. Lúc chạy thử, đổi **Chất lượng** giữa phim làm máy đó chậm hơn 3 giây và cứ thế chạy tiếp. Sau khi bật mục dưới đây, máy tự đuổi kịp trong vài giây:
+
+1. Khi đang ở trong nhóm, bấm biểu tượng ba người và chọn **Cài đặt**.
+2. Bật **Sửa lỗi đồng bộ hóa** rồi lưu.
+3. Làm trên cả hai máy. Mỗi trình duyệt nhớ lựa chọn riêng.
+
+Khi đuổi kịp, phim có thể nhảy đoạn hoặc chạy nhanh hơn trong chốc lát. Ghi chú trong mã nguồn nói cách tăng tốc này chưa ổn định trên Safari, nên nếu iPhone bị giật thì tắt đi và dùng cách tạm dừng rồi phát lại.
+
 ### Nếu chỉ một máy chạy phim
 
-Đây là [lỗi đã có người báo](https://github.com/jellyfin/jellyfin/issues/17351) ở vài bản gần đây, có người chỉ gặp khi nhóm từ ba người. Bản 12.1 đã sửa một phần, nên hãy dùng bản mới nhất. Nếu vẫn gặp, thử lần lượt:
+Trên Jellyfin 12.4, mình đã thử nhóm hai và ba người và không gặp lỗi này. Tuy vậy, [có người đã báo](https://github.com/jellyfin/jellyfin/issues/17351) ở vài bản gần đây và lỗi chưa được đóng. Nếu gặp, cập nhật lên bản mới nhất, rồi thử lần lượt:
 
 1. Dừng phim vài giây rồi phát lại. Hai máy sẽ căn lại theo nhau.
 2. Một người tạo nhóm, phát phim rồi tạm dừng. Người kia vào nhóm, sau đó mới phát tiếp.
 3. Tải lại trang ở cả hai máy và tạo nhóm mới.
 
-Khi chạy thử hai trình duyệt trên cùng một máy, hai bên lệch nhau dưới 0,1 giây sau khi dừng hoặc tua, kể cả khi một bên chỉ xem ở 3 Mbps.
+Các lần thử trên dùng nhiều trình duyệt trên cùng một máy. Sau khi tạm dừng rồi phát lại, các bên lệch nhau dưới 0,1 giây. Qua Internet, độ lệch có thể lớn hơn.
 
 ## Phụ đề
 
@@ -186,7 +233,9 @@ Ví dụ, đo được 10 Mbps và có một người ở xa thì nhập `6`. M�
 Cách này nhẹ nhất cho máy lúc xem, vì không còn phải chuyển mã:
 
 1. Mở phim bằng [HandBrake](https://handbrake.fr/) và chọn mẫu **Fast 1080p30**. Mạng rất yếu thì chọn **Fast 720p30**.
-2. Chuyển thành tệp MP4 rồi đặt vào thư mục phim.
+2. Chuyển thành tệp MP4 và đặt vào đúng thư mục của phim, giữ nguyên tên phim.
+3. Chuyển tệp gốc ra ngoài `D:\Phim`, để Jellyfin không chọn nhầm tệp nặng.
+4. Quét lại thư viện.
 
 Hai mẫu này tạo hình H.264 và tiếng AAC, loại mà cả iPhone lẫn trình duyệt đều phát thẳng được.
 
