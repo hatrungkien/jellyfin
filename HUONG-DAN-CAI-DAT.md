@@ -17,7 +17,7 @@ Làm lần lượt bốn việc, việc sau cần việc trước:
 
 Các phần phụ đề, giảm giật và lỗi thường gặp chỉ cần đọc khi bạn cần tới.
 
-Các bước và tên nút dưới đây đã được chạy thử trên Jellyfin 12.4 bản Linux, giao diện web tiếng Việt, với hai tài khoản xem cùng lúc. Bộ cài Windows, ứng dụng iPhone và Tailscale chưa được chạy thử, phần đó viết theo tài liệu và mã nguồn chính thức.
+Các bước và tên nút trong Jellyfin dưới đây đã được chạy thử trên Jellyfin 12.4 bản Linux, giao diện web tiếng Việt, với hai và ba tài khoản xem cùng lúc. Bộ cài Windows, ứng dụng iPhone, Tailscale và HandBrake chưa được chạy thử, phần đó viết theo tài liệu và mã nguồn chính thức.
 
 ## Cài máy chủ trên Windows
 
@@ -86,11 +86,11 @@ Dùng Tailscale, một mạng riêng ảo, để máy ở nơi khác vào đư�
 
 ### Người xem cùng
 
-1. Người đó tạo tài khoản Tailscale riêng và cài ứng dụng trên thiết bị của mình.
-2. Bạn mở [trang quản lý máy](https://login.tailscale.com/admin/machines), bấm dấu ba chấm cạnh máy Windows và chọn **Share**.
-3. Gửi lời mời qua email hoặc liên kết. Lời mời hết hạn sau 30 ngày nếu chưa dùng.
-4. Người đó nhận lời mời, rồi mở `http://100.x.y.z:8096` bằng trình duyệt hoặc ứng dụng Jellyfin. Họ dùng địa chỉ hiện trong Tailscale của họ, vì địa chỉ này đôi khi khác với bên bạn.
-5. Trong Jellyfin, vào **Trang tổng quan > Người dùng**, bấm **+** và tạo cho họ một tài khoản riêng, không có quyền quản trị.
+1. Trong Jellyfin, vào **Trang tổng quan > Người dùng**, bấm **+** và tạo cho họ một tài khoản riêng, không có quyền quản trị.
+2. Người đó tạo tài khoản Tailscale riêng và cài ứng dụng trên thiết bị của mình.
+3. Bạn mở [trang quản lý máy](https://login.tailscale.com/admin/machines), bấm dấu ba chấm cạnh máy Windows và chọn **Share**.
+4. Gửi lời mời qua email hoặc liên kết. Lời mời hết hạn sau 30 ngày nếu chưa dùng.
+5. Người đó nhận lời mời, mở `http://100.x.y.z:8096` bằng trình duyệt hoặc ứng dụng Jellyfin, rồi đăng nhập bằng tài khoản ở bước 1. Họ dùng địa chỉ hiện trong Tailscale của họ, vì địa chỉ này đôi khi khác với bên bạn.
 
 Chỉ chia sẻ máy với người bạn tin tưởng. Muốn thu hồi, mở lại **Share** của máy đó, bấm dấu ba chấm cạnh lời mời và chọn **Revoke invite**. Họ mất quyền vào ngay.
 
@@ -174,7 +174,7 @@ Khi đuổi kịp, phim có thể nhảy đoạn hoặc chạy nhanh hơn trong 
 
 ### Nếu chỉ một máy chạy phim
 
-Trên Jellyfin 12.4, mình đã thử nhóm hai và ba người và không gặp lỗi này. Tuy vậy, [có người đã báo](https://github.com/jellyfin/jellyfin/issues/17351) ở vài bản gần đây và lỗi chưa được đóng. Nếu gặp, cập nhật lên bản mới nhất, rồi thử lần lượt:
+Lỗi này không xuất hiện khi chạy thử nhóm hai và ba người trên Jellyfin 12.4. Tuy vậy, [có người đã báo](https://github.com/jellyfin/jellyfin/issues/17351) ở vài bản gần đây. Nếu gặp, cập nhật lên bản mới nhất, rồi thử lần lượt:
 
 1. Dừng phim vài giây rồi phát lại. Hai máy sẽ căn lại theo nhau.
 2. Một người tạo nhóm, phát phim rồi tạm dừng. Người kia vào nhóm, sau đó mới phát tiếp.
@@ -197,7 +197,7 @@ Phụ đề dạng ảnh, thường gặp trong tệp MKV chép từ đĩa Blu-r
 
 ## Giảm giật lag
 
-Tốc độ **tải lên** của mạng nhà bạn thường quyết định người ở xa xem có mượt không. Hãy đo tốc độ này và chọn phim có bitrate thấp hơn rõ rệt.
+Tốc độ **tải lên** của mạng nhà bạn thường quyết định người ở xa xem có mượt không. Nó phải cao hơn rõ rệt so với tốc độ bit của phim, tức lượng dữ liệu phim cần mỗi giây.
 
 ### Tìm nguyên nhân trước
 
@@ -222,7 +222,7 @@ Một bản 1080p thường nặng khoảng 5–10 Mbps. Nếu mạng nhà bạn
 3. Ở ô **Giới hạn tốc độ bit luồng phát qua Internet (Mbps)**, nhập khoảng 60% tốc độ vừa đo. Có hai người ở xa thì chia đôi.
 4. Bấm **Lưu**.
 
-Ví dụ, đo được 10 Mbps và có một người ở xa thì nhập `6`. Mức 60% là gợi ý để chừa chỗ cho việc khác, không phải con số chính thức. Giới hạn này áp dụng cả cho người vào qua Tailscale, còn máy trong nhà vẫn xem bản gốc.
+Ví dụ, đo được 10 Mbps và có một người ở xa thì nhập `6`. Mức 60% là gợi ý để chừa chỗ cho việc khác, không phải con số chính thức. Giới hạn này áp dụng cho mọi máy vào bằng địa chỉ `100.` của Tailscale. Ở nhà, hãy vào bằng địa chỉ `192.168…` để không bị giới hạn.
 
 ![Trang Luồng phát trong Trang tổng quan, ô giới hạn tốc độ bit đang ghi 3](huong-dan-anh/gioi-han-toc-do.png)
 
